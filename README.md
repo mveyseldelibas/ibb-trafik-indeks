@@ -13,7 +13,9 @@ https://raw.githubusercontent.com/mveyseldelibas/ibb-trafik-indeks/main/canli.js
 ```
 
 Kullanan sayfa: [Türkiye 3B şehir demosu](https://huggingface.co/spaces/mvdelibas/turkiye-3b-sehir-demo), İstanbul trafik katmanındaki "Şimdi" seçeneği.
-Güncelleme GitHub Actions ile her saat başını 7 geçe çalışır; GitHub zamanlanmış işleri gecikmeli çalıştırabilir.
+Güncelleme Türkiye'deki bir bilgisayarda saatlik zamanlanmış görevle çalışır (`besle.py`). Neden bulutta değil: İBB'nin veri servisleri
+(api, data, uym.ibb.gov.tr) yurt dışındaki bulut sunucularından gelen bağlantıları düşürüyor; GitHub Actions'tan denendi, zaman aşımı
+(ana site www.ibb.istanbul ise açık). O bilgisayar kapalıyken `canli.json` eskir; kullanan sayfa `zaman` alanına bakmalı.
 
 **Kaynak ve lisans:** Veri © İstanbul Büyükşehir Belediyesi, [İBB Açık Veri Portalı](https://data.ibb.gov.tr/dataset/trafik-indeks-degeri-web-servisi),
 [İBB Açık Veri Lisansı](https://data.ibb.gov.tr/license) (atıf şart). Kod MIT lisanslı. Bu depo İBB ile bağlantılı değildir; resmi canlı harita: https://uym.ibb.gov.tr/yharita6/
@@ -23,4 +25,6 @@ Güncelleme GitHub Actions ile her saat başını 7 geçe çalışır; GitHub za
 Hourly feeder for Istanbul's public traffic index (IBB Open Data). It writes `canli.json` (latest city-wide, Asian-side and European-side
 index, 0–100, plus the last 24 hours) and accumulates hourly history in `gecmis/<year>.csv`, because the source service only keeps about
 400 days. The source does not send CORS headers, so browsers read the copy here through `raw.githubusercontent.com`.
+It runs hourly from a machine in Turkey: IBB's data services drop connections from cloud servers abroad (GitHub Actions timed out),
+so it cannot run in CI. When that machine is off, `canli.json` goes stale; check its `zaman` field.
 Data © Istanbul Metropolitan Municipality, IBB Open Data License (attribution required). Code: MIT. Not affiliated with IBB.
