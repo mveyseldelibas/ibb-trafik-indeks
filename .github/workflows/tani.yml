@@ -1,0 +1,19 @@
+name: tani
+on: workflow_dispatch
+jobs:
+  tani:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: runner konumu
+        run: curl -s -m 10 https://ipinfo.io/json | grep -E '"(ip|city|region|country|org)"' || true
+      - name: dns
+        run: for h in api.ibb.gov.tr data.ibb.gov.tr uym.ibb.gov.tr www.ibb.istanbul; do getent ahosts $h | head -1 || echo "$h DNS yok"; done
+      - name: tcp ve https
+        run: |
+          for u in https://api.ibb.gov.tr/ http://api.ibb.gov.tr/ https://data.ibb.gov.tr/ https://uym.ibb.gov.tr/ https://www.ibb.istanbul/ https://www.turkiye.gov.tr/ https://www.tuik.gov.tr/ https://www.kgm.gov.tr/; do
+            curl -s -o /dev/null --connect-timeout 10 -m 20 -w "$u kod=%{http_code} ip=%{remote_ip} baglanti=%{time_connect}s hata=%{errormsg}\n" "$u" || true; done
+      - name: traceroute
+        run: |
+          sudo apt-get -qq install -y traceroute >/dev/null 2>&1 || true
+          sudo traceroute -T -p 443 -m 22 -w 2 -q 1 185.68.222.101 || true
